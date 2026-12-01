@@ -27,10 +27,12 @@ jobs:
       - name: install module dependencies
         run: |
           moon update
-          moon install
 
       - name: moon check
-        run: moon check
+        run: moon check --target native --deny-warn
+
+      - name: Native release build
+        run: moon build --target native --release
 
       - name: format diff
         run: |
@@ -44,3 +46,4 @@ jobs:
       - name: moon test
         run: |
           moon test --target native
+          moon test --target wasm-gc

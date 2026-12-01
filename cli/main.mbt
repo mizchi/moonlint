@@ -1,22 +1,6 @@
 ///|
-fn read_mbt_file_to_impls(filename : String) -> @syntax.Impls raise {
-  let source = @fs.read_file_to_string(filename)
-  let (impls, reports) = @parser.parse_string(
-    source,
-    name=filename,
-    parser=MoonYacc,
-  )
-  if reports.length() > 0 {
-    fail(reports[0].to_string())
-  }
-  // println(impls.to_json().stringify(indent=2))
-  return impls
-}
-
-///|
 fn lint_file(filename : String) -> Array[@moonlint.Warning] raise {
-  let impls = read_mbt_file_to_impls(filename)
-  return @moonlint.lint(impls)
+  @moonlint.lint_source(@fs.read_file_to_string(filename), name=filename)
 }
 
 ///|
@@ -80,20 +64,15 @@ fn message_for_warning(warning : @moonlint.Warning) -> String {
 
 ///|
 fn main {
-  let argv = @sys.get_cli_args()[1:].to_array()
-  let spec : Array[(String, String, @ArgParser.Spec, String)] = []
-  let filenames = []
-  let usage =
-    #| usage: 
-    #|   moonlint.exe <file1> <file2> ...
-  @ArgParser.parse(spec, filename => filenames.push(filename), usage, argv) catch {
-    err => {
-      println(err)
-      panic()
+  let filenames = @env.args()[1:].to_owned()
+  for filename in filenames {
+    if filename == "--help" || filename == "-h" {
+      println("usage: moonlint.exe <file1> <file2> ...")
+      return
     }
   }
   if filenames.length() == 0 {
-    let base = get_src_location(load_module_info()) catch {
+    let base = load_src_location() catch {
       err => {
         println("failed to load module info: \{err}")
         panic()

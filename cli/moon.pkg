@@ -1,13 +1,12 @@
 import {
   "myfreess/moonlint",
-  "moonbitlang/parser",
-  "moonbitlang/parser/basic",
-  "moonbitlang/parser/syntax",
+  "moonbitlang/lexer/basic",
   "moonbitlang/x/fs",
-  "Yoorkin/ArgParser",
-  "moonbitlang/x/sys",
+  "moonbitlang/moon_config",
+  "moonbitlang/core/env",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitlang/core/queue",
 }
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")

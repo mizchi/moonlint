@@ -1,10 +1,8 @@
 ///|
-fn test_lint(source : String) -> Array[@moonlint.Warning] raise {
-  let (impls, reports) = @parser.parse_string(source, name="<lint test>")
-  if reports.length() > 0 {
-    fail(reports.to_json().stringify(indent=2))
-  }
-  @moonlint.lint(impls)
+fn test_lint(source : String) -> String raise {
+  let warnings = @moonlint.lint_source(source, name="<lint test>")
+  let formatted = warnings.map(warning => Show::to_string(warning))
+  "[\{formatted.join(", ")}]"
 }
 
 ///|
@@ -43,4 +41,17 @@ test "string literal multiply number" {
     warnings,
     content="[StringLiteralMultiplyNumber(<lint test>-2:11-2:22)]",
   )
+}
+
+///|
+test "legacy try? after a Unicode string" {
+  let source =
+    #|fn main {
+    #|  let _ = "😀 try?"
+    #|  let _ = match (try? f()) { Ok(_) => 0; Err(_) => 1 }
+    #|}
+  let warnings = @moonlint.lint_source(source)
+  guard warnings is [@moonlint.MatchTryQuestion(_)] else {
+    fail("expected one warning for the legacy try? expression")
+  }
 }
