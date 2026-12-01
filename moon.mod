@@ -1,6 +1,6 @@
 name = "myfreess/moonlint"
 
-version = "0.1.0"
+version = "0.1.1"
 
 import {
   "moonbitlang/parser@0.4.9",
